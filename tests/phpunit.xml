@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<phpunit bootstrap="bootstrap.php" cacheDirectory="../.local/phpunit-cache"
+         failOnEmptyTestSuite="true" failOnWarning="true" displayDetailsOnTestsThatTriggerWarnings="true">
+    <testsuites>
+        <testsuite name="WooCommerce"><directory>.</directory></testsuite>
+    </testsuites>
+    <source>
+        <include><directory>../plugin/cloudprint-woocommerce</directory></include>
+        <exclude><directory>../plugin/cloudprint-woocommerce/vendor</directory></exclude>
+    </source>
+</phpunit>

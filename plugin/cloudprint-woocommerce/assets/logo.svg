@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">CloudPrint logo</title>
+  <desc id="desc">A cloud-shaped print service mark with a document and print tray.</desc>
+  <defs>
+    <linearGradient id="bg" x1="188" y1="116" x2="824" y2="916" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1B75BB"/>
+      <stop offset="1" stop-color="#0E5A93"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="292" y1="240" x2="732" y2="796" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D9F7FF"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <path fill="#0A416C" fill-opacity=".18" d="M728 138c95 46 151 125 168 238 23 156-35 314-159 430-126 118-300 168-452 130-99-25-172-82-217-170 80 58 178 86 295 84 179-3 337-73 438-196 118-144 116-337 14-482-19-27-41-52-67-74 10 4 19 8 20 8Z"/>
+  <g>
+    <path fill="url(#accent)" fill-rule="evenodd" d="M342 361c21-95 106-166 208-166 89 0 166 54 198 131 71 8 126 68 126 140 0 78-63 141-141 141H310c-85 0-154-69-154-154 0-82 65-149 146-154 11-18 26-33 40-38Zm208-56c-78 0-143 55-158 128l-7 33-32-11c-15-5-31-8-47-8-38 0-69 31-69 69s31 69 69 69h427c32 0 58-26 58-58s-26-58-58-58h-45l-10-30c-23-68-86-114-158-114Z"/>
+    <path fill="#FFFFFF" d="M310 520h414c40 0 72 32 72 72v114c0 40-32 72-72 72H310c-40 0-72-32-72-72V592c0-40 32-72 72-72Z"/>
+    <path fill="#0E5A93" d="M302 604c0-17 14-31 31-31h391c17 0 31 14 31 31v76c0 17-14 31-31 31H333c-17 0-31-14-31-31v-76Z"/>
+    <path fill="#EAF7FD" d="M366 650h258v186H366z"/>
+    <path fill="#FFFFFF" d="M424 700h200v28H424zm0 58h158v28H424z"/>
+    <circle cx="700" cy="641" r="25" fill="#7FE7D0"/>
+  </g>
+</svg>

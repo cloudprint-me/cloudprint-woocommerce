@@ -1,0 +1,70 @@
+<?php
+// WP-CLI runs this only in the temporary package verification store.
+if (!defined('WP_CLI') || !WP_CLI || getenv('CPWOO_PACKAGE_DB') !== DB_PATH) {
+    exit(1);
+}
+
+$plugin = WP_PLUGIN_DIR . '/cloudprint-woocommerce';
+$header = get_file_data($plugin . '/cloudprint-woocommerce.php', ['version' => 'Version']);
+$installed = require $plugin . '/vendor/composer/installed.php';
+if ($header['version'] === '' || $header['version'] !== ($installed['root']['pretty_version'] ?? null)) {
+    WP_CLI::error('The installed Composer package version must match the WordPress plugin header.');
+}
+
+\Carro\CloudPrintWoo\load_orders();
+if (\Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
+    WP_CLI::error('This smoke test requires classic order storage.');
+}
+
+putenv('CPWOO_MODE=demo');
+$order = wc_get_order((int) get_option('cpwoo_demo_order_id'));
+$account = [
+    'id' => str_repeat('a', 48),
+    'secret' => str_repeat('b', 64),
+    'region' => 'me',
+    'account' => 'package-test',
+    'name' => 'Test shop',
+    'demo' => true,
+    'printer' => '5a318774-5ade-467d-8be3-8193158e38bc',
+];
+$layout = ['source' => 'cloudprint', 'fields' => ['sku'], 'custom' => []];
+$installing = $args[0] === 'install';
+if ($installing) {
+    \Carro\CloudPrintWoo\save_settings(\Carro\CloudPrintWoo\settings(), $account);
+    add_option('cpwoo_slip_layout', $layout, '', false);
+    add_option('cpwoo_print_language', 'ru', '', false);
+}
+if (\Carro\CloudPrintWoo\settings() !== $account
+    || \Carro\CloudPrintWoo\slip_layout() !== $layout
+    || \Carro\CloudPrintWoo\print_language() !== 'ru') {
+    WP_CLI::error('Plugin did not load the saved settings.');
+}
+
+$job = 'eb6ac967-254a-4a05-b205-bd236174d915';
+$sent = null;
+set_transient('cpwoo_token_' . $account['id'], 'package-test', 300);
+add_filter('pre_http_request', static function ($previous, $request, $url) use ($account, $job, $installing, &$sent) {
+    if (!$installing || $sent !== null) {
+        WP_CLI::error('Unexpected request after the order was accepted.');
+    }
+    $printer = $account['printer'];
+    if ($url === 'http://demo-cloudprint:8190/api/v1/printers?limit=100') {
+        $list = ['printers' => [['printer_id' => $printer, 'name' => 'Warehouse']], 'next_cursor' => null];
+        return ['response' => ['code' => 200], 'body' => wp_json_encode($list)];
+    }
+    if ($url !== 'http://demo-cloudprint:8190/api/v1/print-jobs/from-base64' || $request['method'] !== 'POST') {
+        WP_CLI::error('Unexpected package test request.');
+    }
+    $sent = $request['headers']['Idempotency-Key'];
+    $body = json_decode($request['body'], true, flags: JSON_THROW_ON_ERROR);
+    \Carro\CloudPrintWoo\assert_portrait_a4(\Carro\CloudPrintWoo\document_bytes($body['document_base64']));
+    $receipt = ['print_job_id' => $job, 'printer_id' => $printer];
+    return ['response' => ['code' => 201], 'body' => wp_json_encode($receipt)];
+}, 10, 3);
+
+\Carro\CloudPrintWoo\print_order($order, $account, '', null);
+$receipt = \Carro\CloudPrintWoo\read_operation($order->get_id());
+if (($receipt['job'] ?? '') !== $job || ($installing && $receipt['key'] !== $sent)) {
+    WP_CLI::error('Stored receipt missing.');
+}
+WP_CLI::success("Verified settings and order receipt after $args[0].");

@@ -1,0 +1,5 @@
+*
+!dev/
+dev/*
+!dev/Dockerfile
+!dev/install-tools.sh

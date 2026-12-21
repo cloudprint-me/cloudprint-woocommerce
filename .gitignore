@@ -1,0 +1,4 @@
+.local/
+plugin/cloudprint-woocommerce/vendor/
+.DS_Store
+/build/

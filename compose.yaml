@@ -1,0 +1,7 @@
+services:
+  tools:
+    build:
+      context: .
+      dockerfile: dev/Dockerfile
+    volumes:
+      - .:/workspace
