@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 function with_defaults(array $value): array
 {
     return $value + [
-        'region' => 'by',
+        'route' => [],
         'secret' => '',
         'printer' => '',
         'id' => '',
@@ -93,9 +93,5 @@ function save_settings(array $previous, ?array $next): void
 
 function identity(array $settings): string
 {
-    return hash('sha256', implode('/', [
-        $settings['demo'] ? 'demo' : 'live',
-        $settings['region'],
-        $settings['account'],
-    ]));
+    return hash('sha256', serialize([$settings['demo'], $settings['route'], $settings['account']]));
 }

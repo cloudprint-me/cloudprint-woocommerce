@@ -11,6 +11,7 @@ final class AdminTest extends TestCase
     private const PRINTER = '5a318774-5ade-467d-8be3-8193158e38bc';
     private const JOB = '019efa54-0b20-710a-8105-f71d5fadea88';
     private array $submitted = [];
+    private array $requests = [];
     private int $id;
     private int $user;
 
@@ -141,6 +142,7 @@ final class AdminTest extends TestCase
     }
     public function cloudPrint(mixed $previous, array $request, string $url): array
     {
+        $this->requests[] = $url;
         $status = 200;
         if (str_ends_with($url, '/api/v1/print-jobs/from-base64')) {
             $status = 201;
@@ -158,6 +160,14 @@ final class AdminTest extends TestCase
             ];
         } elseif ($url === 'https://connector.example.test/flows') {
             $data = ['id' => str_repeat('e', 48)];
+        } elseif (str_ends_with($url, '/claim')) {
+            $data = [
+                'status' => 'connected',
+                'account' => 'shop',
+                'name' => 'Test',
+                'route' => provider_route(connection_route()),
+                'demo' => false,
+            ];
         } elseif (str_ends_with($url, '/disconnect')) {
             $data = ['ok' => true];
         } else {
@@ -174,6 +184,7 @@ final class AdminTest extends TestCase
             'account' => 'shop',
             'name' => 'Test',
             'secret' => 'test-only',
+            'route' => connection_route(),
             'printer' => self::PRINTER,
         ]);
         set_transient('cpwoo_token_' . $id, 'shop-token', 300);
@@ -217,11 +228,39 @@ final class AdminTest extends TestCase
         $html = $this->render(static fn() => settings_screen());
         $this->assertStringContainsString(self::JOB, $html);
         $this->assertStringContainsString('&lt;Warehouse&gt;', $html);
+        $this->assertStringContainsString('https://cloudprint.me/download-agent/', $html);
         $this->assertStringNotContainsString('shop-token', $html);
         $this->assertSame($key, $this->submitted[0]['headers']['Idempotency-Key']);
         $this->submit('disconnect', $id);
+        $this->assertSame("https://connector.example.test/flows/$id/disconnect", end($this->requests));
         $this->assertFalse(get_option('cpwoo_account'));
         $this->assertFalse(get_transient('cpwoo_token_' . $id));
+    }
+
+    public function testExplicitDisconnectWithoutRouteKeepsPendingJobAndAllowsNewLogin(): void
+    {
+        $id = str_repeat('9', 48);
+        update_option('cpwoo_account', ['id' => $id, 'secret' => 'unverified', 'account' => 'shop']);
+        set_transient('cpwoo_token_' . $id, 'cached', 300);
+        $pending = reserve_operation($this->id, [
+            'key' => wp_generate_uuid4(),
+            'account' => identity(settings()),
+            'printer_name' => 'Warehouse',
+            'source' => 'cloudprint',
+            'body' => print_body(self::PRINTER, base64_encode('%PDF-test'), "packing-slip-$this->id.pdf"),
+        ]);
+
+        $this->assertStringContainsString('result=disconnected', $this->submit('disconnect', $id));
+        $this->assertSame([], $this->requests);
+        $this->assertFalse(get_option('cpwoo_account'));
+        $this->assertFalse(get_transient('cpwoo_token_' . $id));
+        $new = begin_connection();
+        $this->assertSame('connected', finish_connection());
+        $this->assertSame($new, settings()['id']);
+        $this->assertSame(connection_route(), settings()['route']);
+        $this->assertSame($pending, read_operation($this->id));
+        $this->expectExceptionMessage('otherAccount');
+        check_pending_order($pending, settings(), $this->id);
     }
 
     public function testOrderFormSendsPreviewOnceAndShowsReceipt(): void
@@ -305,10 +344,15 @@ final class AdminTest extends TestCase
 
     public function testConnectionFormOnlyExposesTheFlowId(): void
     {
-        $_POST = $_REQUEST = ['region' => 'me', '_wpnonce' => wp_create_nonce('cpwoo_connect')];
+        $_POST = $_REQUEST = [
+            'api_url' => 'https://wrong.example.test',
+            'account_url' => 'https://wrong.example.test',
+            '_wpnonce' => wp_create_nonce('cpwoo_connect'),
+        ];
         $html = $this->render(static fn() => handle_connect());
         $pending = get_transient(pending_key());
-        $this->assertSame('me', $pending['region']);
+        $this->assertSame('https://public-api.cloudprint.me', $pending['route']['api']);
+        $this->assertSame('https://my.cloudprint.me', $pending['route']['account']);
         $this->assertStringContainsString('https://connector.example.test/authorize', $html);
         $this->assertStringContainsString($pending['id'], $html);
         $this->assertStringNotContainsString($pending['secret'], $html);

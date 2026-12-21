@@ -20,6 +20,7 @@ final class OrderDeliveryTest extends TestCase
         delete_option(operation_name($this->order->get_id()));
         delete_option('cpwoo_slip_layout');
         $this->config = with_defaults([
+            'route' => connection_route(),
             'id' => str_repeat('e', 48),
             'account' => 'store',
             'secret' => 'test',
@@ -48,7 +49,7 @@ final class OrderDeliveryTest extends TestCase
             return ['response' => ['code' => 422], 'body' => '{}'];
         }
 
-        self::assertSame('https://public-api.cloudprint.by/api/v1/print-jobs/from-base64', $url);
+        self::assertSame('https://public-api.cloudprint.me/api/v1/print-jobs/from-base64', $url);
         self::assertSame('Bearer fixture-token', $request['headers']['Authorization']);
         self::assertTrue(wp_is_uuid($request['headers']['Idempotency-Key']));
         self::assertSame('POST', $request['method']);
@@ -124,7 +125,7 @@ final class OrderDeliveryTest extends TestCase
 
     public static function uncertainResponses(): array
     {
-        return [[0], [202], [409], [500], [503]];
+        return [[0], [202], [307], [409], [500], [503]];
     }
 
     #[DataProvider('uncertainResponses')]
@@ -140,6 +141,31 @@ final class OrderDeliveryTest extends TestCase
         print_order($this->order, $this->config, '', null);
         $this->assertSame($this->posts[0], $this->posts[1]);
         $this->assertSame($this->posts[0], $this->posts[2]);
+    }
+
+    public function testUncertainJobStaysWithOriginalRouteEvenForTheSameAccount(): void
+    {
+        $id = $this->order->get_id();
+        $this->responses = [0, 201];
+        $this->failedPrint(0);
+        $pending = read_operation($id);
+        putenv('CPWOO_API_URL=https://other.example.test');
+        try {
+            $this->failedPrint(0);
+            $another = array_replace($this->config, ['route' => connection_route()]);
+            try {
+                print_order($this->order, $another, '', null);
+                self::fail('Pending job moved to another server');
+            } catch (PrintError $error) {
+                $this->assertSame('otherAccount', $error->getMessage());
+            }
+            $this->assertCount(1, $this->posts);
+            $this->assertSame($pending, read_operation($id));
+        } finally {
+            putenv('CPWOO_API_URL');
+        }
+        print_order($this->order, $this->config, '', null);
+        $this->assertSame($this->posts[0], $this->posts[1]);
     }
 
     public function testTokenRefreshFailureIsNotADocumentRejection(): void

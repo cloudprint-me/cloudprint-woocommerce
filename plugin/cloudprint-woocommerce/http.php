@@ -45,6 +45,19 @@ function api_request(string $url, array $args, int $expectedStatus = 200): array
     return $data;
 }
 
+function cloudprint_origin(string $setting, string $default): string
+{
+    $url = defined($setting) ? constant($setting) : getenv($setting);
+    if ($url === false && !defined($setting)) {
+        return $default;
+    }
+    if (!is_string($url) || !filter_var($url, FILTER_VALIDATE_URL)
+        || !preg_match('~^https://(?:[a-z0-9.-]+|\[[0-9a-f:.]+\])(?::[1-9][0-9]{0,4})?/?$~iD', $url)) {
+        throw new PrintError('checkSettings');
+    }
+    return preg_replace('~:443$~', '', strtolower(rtrim($url, '/')));
+}
+
 function connector_url(bool $browser = false): string
 {
     $public = defined('CPWOO_CONNECTOR_PUBLIC') ? CPWOO_CONNECTOR_PUBLIC : getenv('CPWOO_CONNECTOR_PUBLIC');
@@ -52,17 +65,39 @@ function connector_url(bool $browser = false): string
     $url = $browser ? $public : ($internal ?: $public);
     $parts = is_string($url) ? wp_parse_url($url) : false;
     $schemes = getenv('CPWOO_MODE') === 'demo' ? ['https', 'http'] : ['https'];
-    if (empty($parts['host']) || !in_array($parts['scheme'] ?? '', $schemes, true)
+    if (!is_string($url) || !filter_var($url, FILTER_VALIDATE_URL) || empty($parts['host'])
+        || !in_array($parts['scheme'] ?? '', $schemes, true)
         || isset($parts['user']) || isset($parts['query']) || isset($parts['fragment'])) {
         throw new PrintError('missingService');
     }
     return rtrim($url, '/');
 }
 
-function connector_call(string $path, string $secret, array $data = []): array
+// Only server configuration can supply destinations. Stored links may only confirm them.
+function connection_route(?array $link = null): array
 {
-    return api_request(connector_url() . $path, [
-        'headers' => ['Authorization' => 'Bearer ' . $secret, 'Content-Type' => 'application/json'],
+    $demo = getenv('CPWOO_MODE') === 'demo';
+    $route = [
+        'api' => $demo ? 'http://demo-cloudprint:8190' : cloudprint_origin('CPWOO_API_URL', 'https://public-api.cloudprint.me'),
+        'account' => $demo ? 'http://127.0.0.1:8190' : cloudprint_origin('CPWOO_ACCOUNT_URL', 'https://my.cloudprint.me'),
+        'connector' => connector_url(),
+        'public' => connector_url(true),
+    ];
+    if ($link !== null && ($link['route'] ?? null) !== $route) {
+        throw new PrintError('checkSettings');
+    }
+    return $route;
+}
+
+function provider_route(array $route): string
+{
+    return hash('sha256', $route['api'] . "\n" . $route['account']);
+}
+
+function connector_call(string $path, array $link, array $data = []): array
+{
+    return api_request(connection_route($link)['connector'] . $path, [
+        'headers' => ['Authorization' => 'Bearer ' . $link['secret'], 'Content-Type' => 'application/json'],
         'body' => wp_json_encode($data),
     ]);
 }

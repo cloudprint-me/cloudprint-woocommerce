@@ -17,11 +17,14 @@ if (\Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_en
 }
 
 putenv('CPWOO_MODE=demo');
+putenv('CPWOO_CONNECTOR_PUBLIC=http://127.0.0.1:8189');
+putenv('CPWOO_CONNECTOR_API=http://connector:8189');
+putenv('CPWOO_API_URL=https://unused.example.test');
 $order = wc_get_order((int) get_option('cpwoo_demo_order_id'));
 $account = [
     'id' => str_repeat('a', 48),
     'secret' => str_repeat('b', 64),
-    'region' => 'me',
+    'route' => \Carro\CloudPrintWoo\connection_route(),
     'account' => 'package-test',
     'name' => 'Test shop',
     'demo' => true,

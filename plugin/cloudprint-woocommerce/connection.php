@@ -10,18 +10,16 @@ function pending_key(): string
     return 'cpwoo_flow_' . hash('sha256', get_current_user_id() . '/' . wp_get_session_token());
 }
 
-function begin_connection(string $region): string
+function begin_connection(): string
 {
-    if (!in_array($region, ['by', 'me'], true)) {
-        throw new PrintError('selectRegion');
-    }
-    $previous = settings()['id'];
-    $secret = bin2hex(random_bytes(32));
-    $flow = connector_call('/flows', $secret, ['return' => setting_url(), 'region' => $region]);
+    $previous = settings();
+    $route = connection_route($previous['id'] ? $previous : null);
+    $pending = ['secret' => bin2hex(random_bytes(32)), 'route' => $route, 'previous' => $previous['id']];
+    $flow = connector_call('/flows', $pending, ['return' => setting_url(), 'route' => provider_route($route)]);
     if (!is_string($flow['id'] ?? null) || !preg_match('/^[a-f0-9]{48}$/D', $flow['id'])) {
         throw new PrintError('reconnect');
     }
-    $pending = ['id' => $flow['id'], 'secret' => $secret, 'region' => $region, 'previous' => $previous];
+    $pending['id'] = $flow['id'];
     if (!without_query_errors(static fn() => set_transient(pending_key(), $pending, 10 * MINUTE_IN_SECONDS))) {
         throw new PrintError('storeSave');
     }
@@ -33,7 +31,7 @@ function handle_connect(): void
     authorize_settings('cpwoo_connect');
     try {
         $url = connector_url(true) . '/authorize';
-        $id = begin_connection(request_text($_POST['region'] ?? null));
+        $id = begin_connection();
     } catch (PrintError $error) {
         report_error($error);
     }
@@ -51,7 +49,7 @@ function handle_connect(): void
 
 function close_link(array $link): void
 {
-    $result = connector_call('/flows/' . $link['id'] . '/disconnect', $link['secret']);
+    $result = connector_call('/flows/' . $link['id'] . '/disconnect', $link);
     if (($result['ok'] ?? null) !== true) {
         throw new PrintError('unexpected');
     }
@@ -79,7 +77,7 @@ function finish_connection(): string
         return '';
     }
     try {
-        $reply = connector_call('/flows/' . $flow['id'] . '/claim', $flow['secret']);
+        $reply = connector_call('/flows/' . $flow['id'] . '/claim', $flow);
     } catch (PrintError $error) {
         if (in_array($error->getCode(), [403, 410], true) && still_pending($key, $flow['id'])) {
             delete_transient($key);
@@ -103,7 +101,7 @@ function finish_connection(): string
         return 'cancelled';
     }
     if ($status !== 'connected' || !is_string($reply['account'] ?? null) || trim($reply['account']) === ''
-        || ($reply['region'] ?? '') !== $flow['region'] || !is_string($reply['name'] ?? '')) {
+        || ($reply['route'] ?? null) !== provider_route($flow['route']) || !is_string($reply['name'] ?? '')) {
         delete_transient($key);
         throw new PrintError('reconnect');
     }
@@ -120,7 +118,7 @@ function finish_connection(): string
     $new = [
         'id' => $flow['id'],
         'secret' => $flow['secret'],
-        'region' => $flow['region'],
+        'route' => $flow['route'],
         'account' => $reply['account'],
         'name' => ($reply['name'] ?? '') ?: 'CloudPrint',
         'demo' => $reply['demo'],
@@ -142,7 +140,10 @@ function handle_disconnect(): never
     $old = settings();
     authorize_settings('cpwoo_disconnect' . $old['id']);
     try {
-        if ($old['id']) {
+        if ($old['id'] && $old['route'] === []) {
+            // Without a verified destination the store can only forget its local credentials.
+            delete_transient('cpwoo_token_' . $old['id']);
+        } elseif ($old['id']) {
             close_link($old);
         }
         save_settings($old, null);

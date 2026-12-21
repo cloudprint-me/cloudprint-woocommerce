@@ -3,7 +3,7 @@
 # CloudPrint for WooCommerce
 
 [![CI](https://github.com/cloudprint-me/cloudprint-woocommerce/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/cloudprint-me/cloudprint-woocommerce/actions/workflows/ci.yml?query=branch%3Amain) [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/) [![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](https://github.com/cloudprint-me/cloudprint-woocommerce/blob/main/LICENSE)
-[![Coverage 87.62%](https://img.shields.io/badge/coverage-87.62%25-blue)](https://github.com/cloudprint-me/cloudprint-woocommerce/actions/workflows/ci.yml?query=branch%3Amain)
+[![Coverage 87.87%](https://img.shields.io/badge/coverage-87.87%25-blue)](https://github.com/cloudprint-me/cloudprint-woocommerce/actions/workflows/ci.yml?query=branch%3Amain)
 
 Preview an A4 packing slip on a WooCommerce order and send it to a warehouse printer. Use the store’s default printer or choose one for a single job. Works with classic order storage and HPOS.
 
@@ -34,7 +34,7 @@ Open **WooCommerce → CloudPrint → Packing slip template**. Select **CloudPri
 
 1. [Connect CloudPrint Agent](https://cloudprint.me/docs/getting-started/) on a computer that can already print to the warehouse printer.
 2. [Set `CPWOO_CONNECTOR_PUBLIC`](https://github.com/cloudprint-me/cloudprint-woocommerce/blob/main/docs/store-guide.md#configure-wordpress) to the HTTPS address from your operator.
-3. In **WooCommerce → CloudPrint**, choose your account region, click **Connect CloudPrint** and approve access for the same account. Select the printer by name and computer, then click **Save printer**.
+3. In **WooCommerce → CloudPrint**, click **Connect CloudPrint** and approve access for the same account. Select the printer by name and computer, then click **Save printer**.
 
 ![Install CloudPrint Agent, link the computer to your account and select a printer.](https://raw.githubusercontent.com/cloudprint-me/.github/main/assets/agent-setup.jpg)
 

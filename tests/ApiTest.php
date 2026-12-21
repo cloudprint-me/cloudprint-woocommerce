@@ -16,7 +16,7 @@ final class ApiTest extends TestCase
 
     public function testInvalidPrinterCannotReachTheTemplate(): void
     {
-        $config = with_defaults(['id' => str_repeat('a', 48), 'account' => 'shop', 'secret' => 'test']);
+        $config = with_defaults(['route' => connection_route(), 'id' => str_repeat('a', 48), 'account' => 'shop', 'secret' => 'test']);
         set_transient('cpwoo_token_' . $config['id'], 'test-token', 60);
         $reply = static fn() => [
             'response' => ['code' => 200],
@@ -52,7 +52,7 @@ final class ApiTest extends TestCase
         $order = wc_get_order((int) get_option('cpwoo_demo_order_id'));
         $id = $order->get_id();
         delete_option(operation_name($id));
-        $config = with_defaults(['id' => str_repeat('a', 48), 'account' => 'shop', 'secret' => 'test']);
+        $config = with_defaults(['route' => connection_route(), 'id' => str_repeat('a', 48), 'account' => 'shop', 'secret' => 'test']);
         set_transient('cpwoo_token_' . $config['id'], 'test-token', 60);
         update_option('cpwoo_account', $config);
         $operation = reserve_operation($id, [
@@ -99,7 +99,7 @@ final class ApiTest extends TestCase
     {
         $id = str_repeat('f', 48);
         set_transient('cpwoo_token_' . $id, 'token', 60);
-        update_option('cpwoo_account', ['id' => $id, 'account' => 'shop', 'secret' => 'test']);
+        update_option('cpwoo_account', ['route' => connection_route(), 'id' => $id, 'account' => 'shop', 'secret' => 'test']);
         ob_start();
         try {
             printer_controls(settings(), []);

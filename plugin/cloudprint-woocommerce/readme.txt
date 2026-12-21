@@ -18,7 +18,7 @@ Choose a default printer, change it for a single order and preview each packing 
 3. In WooCommerce > CloudPrint > Packing slip template, select a test order and click Preview PDF. No print job is sent.
 4. [Connect CloudPrint Agent](https://cloudprint.me/docs/getting-started/) on the computer that can print to your printer.
 5. [Set CPWOO_CONNECTOR_PUBLIC](https://github.com/cloudprint-me/cloudprint-woocommerce/blob/main/docs/store-guide.md#configure-wordpress) to the HTTPS address supplied by your integration operator.
-6. In WooCommerce > CloudPrint, choose the account region, click Connect CloudPrint and approve access. Select the printer by name and computer, then click Save printer.
+6. In WooCommerce > CloudPrint, click Connect CloudPrint and approve access. Select the printer by name and computer, then click Save printer.
 
 == Printing ==
 
@@ -28,7 +28,7 @@ A job ID confirms that CloudPrint accepted the job. Check [your account](https:/
 
 == External services ==
 
-Printing requires a CloudPrint account and a connected printer. When you connect your store, the configured connection service receives the return URL, region and interface language. It handles sign-in and issues temporary access tokens. The plugin contacts CloudPrint to list printers and submit print jobs.
+Printing requires a CloudPrint account and a connected printer. When you connect your store, the configured connection service receives the return URL, interface language and a hash of the configured CloudPrint addresses. It handles sign-in and issues temporary access tokens. The plugin contacts CloudPrint to list printers and submit print jobs.
 
 When you print, the plugin sends CloudPrint the PDF and the selected printer identifier. A PDF may include customer contact details, delivery addresses and order items. Review the document before printing.
 

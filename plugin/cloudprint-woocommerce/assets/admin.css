@@ -60,7 +60,6 @@
 .cpwoo-account { display: flex; align-items: center; gap: 12px; padding-bottom: 20px; margin-bottom: 14px; border-bottom: 1px solid var(--edge); }
 .cpwoo-account .cpwoo-label { margin: 0; font-size: 12px; }
 .cpwoo-account strong { font-size: 16px; font-weight: 700; }
-.cpwoo-domain { display: inline-block; margin-inline-start: 5px; font-size: 13px; color: var(--muted); }
 .cpwoo-section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; margin-bottom: 8px; }
 .cpwoo-refresh { display: inline-flex; align-items: center; min-height: 40px; gap: 6px; font-size: 13px; font-weight: 610; text-decoration: none; }
 .cpwoo-refresh .cpwoo-icon { width: 16px; height: 16px; }
@@ -120,7 +119,6 @@
   .cpwoo-hero h1 { font-size: clamp(24px, 6vw, 30px); }
   .cpwoo-hero p { font-size: 13px; }
   .cpwoo-pane, .cpwoo-manage summary, .cpwoo-manage > div { padding-inline: 16px; }
-  .cpwoo-domain { display: block; margin: 0; }
   .cpwoo-device { grid-template-columns: auto minmax(0,1fr); gap: 3px 9px; padding: 10px 12px; }
   .cpwoo-device input { grid-row: span 2; }
   .cpwoo-state { grid-column: 2; }

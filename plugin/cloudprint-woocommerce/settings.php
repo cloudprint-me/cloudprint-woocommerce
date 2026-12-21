@@ -13,10 +13,7 @@ function form_start(string $action, string $context = ''): void { ?>
 
 function account_controls(array $config): void {
     form_start('cpwoo_connect'); ?>
-    <label class="cpwoo-label" for="cpwoo-region"><?= ui_label('region') ?></label>
-    <div class="cpwoo-actions"><select id="cpwoo-region" name="region">
-        <?php foreach (['by','me'] as $region) : ?><option value="<?= esc_attr($region) ?>" <?php selected($region, $config['region']); ?>>cloudprint.<?= esc_html($region) ?></option><?php endforeach; ?>
-    </select><button class="cpwoo-btn <?= $config['id'] ? '' : 'cpwoo-primary' ?>"><?= ui_label($config['id'] ? 'switchAccount' : 'connect') ?></button></div></form>
+    <div class="cpwoo-actions"><button class="cpwoo-btn <?= $config['id'] ? '' : 'cpwoo-primary' ?>"><?= ui_label($config['id'] ? 'switchAccount' : 'connect') ?></button></div></form>
     <?php if ($config['id']) : form_start('cpwoo_disconnect', $config['id']); ?>
         <button class="cpwoo-text-btn cpwoo-danger"><?= ui_label('disconnect') ?></button></form>
     <?php endif;
@@ -75,14 +72,14 @@ function settings_screen(): void {
                 <?php if ($error) : ?><p class="cpwoo-feedback cpwoo-error" role="alert"><?= ui_feedback($error) ?></p><?php endif; ?>
                 <?php if ($test && $test['link'] === $config['id']) : ?><div class="cpwoo-feedback" role="status"><strong><?= ui_label('testAccepted') ?></strong> <?= esc_html($test['name']) ?> · <code><?= esc_html($test['job']) ?></code></div><?php endif; ?>
                 <?php if ($config['id']) : ?>
-                    <div class="cpwoo-account"><span class="cpwoo-tile"><?php ui_icon('account'); ?></span><div><span class="cpwoo-label"><?= ui_label('linkedAccount') ?></span><strong><?= esc_html($config['name']) ?></strong> <span class="cpwoo-domain">cloudprint.<?= esc_html($config['region']) ?></span></div></div>
+                    <div class="cpwoo-account"><span class="cpwoo-tile"><?php ui_icon('account'); ?></span><div><span class="cpwoo-label"><?= ui_label('linkedAccount') ?></span><strong><?= esc_html($config['name']) ?></strong></div></div>
                     <div class="cpwoo-section-head"><h2><?= ui_label('printers') ?></h2><a class="cpwoo-refresh" href="<?= esc_url(setting_url()) ?>" aria-label="<?= esc_attr(ui_value('refreshFull')) ?>" data-cpwoo-aria="refreshFull"><?php ui_icon('refresh'); ?><?= ui_label('refresh') ?></a></div>
                     <?php if ($printer_error) : ?><p class="cpwoo-feedback cpwoo-error" role="alert"><?= ui_feedback($printer_error) ?></p>
                     <?php elseif ($config['printer'] && !isset($printers[$config['printer']])) : ?><p class="cpwoo-feedback cpwoo-warning"><?= ui_label('lost').' '.ui_label($printers ? 'pickOther' : 'agentRefresh') ?></p>
                     <?php endif; ?>
                     <?php if ($printers) : printer_picker($config, $printers);
                     elseif (!$printer_error) : ?><div class="cpwoo-empty"><?php ui_icon('printer'); ?><strong><?= ui_label('noPrinters') ?></strong></div><?php endif; ?>
-                    <p class="cpwoo-help"><?= ui_label('agentHelp') ?> <a href="<?= esc_url('https://cloudprint.'.$config['region'].'/download-agent/') ?>" target="_blank" rel="noopener noreferrer"><?= ui_label('install') ?></a></p>
+                    <p class="cpwoo-help"><?= ui_label('agentHelp') ?> <a href="https://cloudprint.me/download-agent/" target="_blank" rel="noopener noreferrer"><?= ui_label('install') ?></a></p>
                 <?php else : ?>
                     <h2><?= ui_label('setup') ?></h2><p class="cpwoo-intro"><?= ui_label('setupHelp') ?></p>
                     <?php account_controls($config); ?>

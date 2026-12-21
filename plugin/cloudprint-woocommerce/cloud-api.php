@@ -17,7 +17,10 @@ function account_token(array $settings): string
     if ($cached !== false) {
         return checked_token($cached);
     }
-    $issued = connector_call('/flows/' . $settings['id'] . '/token', $settings['secret']);
+    $issued = connector_call('/flows/' . $settings['id'] . '/token', $settings);
+    if (($issued['route'] ?? null) !== provider_route(connection_route($settings))) {
+        throw new PrintError('checkSettings');
+    }
     $token = checked_token($issued['token'] ?? null);
     if (is_int($issued['ttl'] ?? null) && $issued['ttl'] > 30) {
         without_query_errors(static fn() => set_transient($cache, $token, $issued['ttl'] - 30));
@@ -38,11 +41,7 @@ function print_request(array $settings, string $path, array $args): array
     if ((bool) $settings['demo'] !== (getenv('CPWOO_MODE') === 'demo')) {
         throw new PrintError('mismatchedMode');
     }
-    $host = $settings['demo'] ? 'http://demo-cloudprint:8190' : match ($settings['region']) {
-        'by' => 'https://public-api.cloudprint.by',
-        'me' => 'https://public-api.cloudprint.me',
-        default => throw new PrintError('selectRegion'),
-    };
+    $host = connection_route($settings)['api'];
 
     // Refresh once on an expired installation token. Never change the payload or key.
     for ($attempt = 0; ; ++$attempt) {

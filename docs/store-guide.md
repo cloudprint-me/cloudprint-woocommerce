@@ -12,7 +12,11 @@ Set `CPWOO_CONNECTOR_PUBLIC` in the PHP environment and reload the PHP workers, 
 define('CPWOO_CONNECTOR_PUBLIC', 'https://connect.example.com');
 ```
 
-The service handles sign-in. You do not need an API client secret in WordPress. If your server restricts outbound HTTPS, allow the connection service and the API for your region, `public-api.cloudprint.me` or `public-api.cloudprint.by`.
+The service handles sign-in. You do not need an API client secret in WordPress. Allow outbound HTTPS from the store to the connection service and the CloudPrint API. The default API is `https://public-api.cloudprint.me` and sign-in opens at `https://my.cloudprint.me`.
+
+Only override `CPWOO_API_URL` and `CPWOO_ACCOUNT_URL` if your operator has configured matching addresses on the connection service. Use the PHP environment or `wp-config.php`. Each value must be an HTTPS origin such as `https://api.example.com:8443`, without credentials, a path, a query or a fragment.
+
+Before changing addresses, resolve pending jobs and disconnect the store. If an address changes while connected, restore the original settings to resume printing. A pending job can only be retried on the original connection service and CloudPrint endpoints.
 
 Store settings require `manage_woocommerce`. To preview or print an order, staff need `edit_shop_order` for that order. Both classic order storage and High-Performance Order Storage (HPOS) work without changing how orders are stored.
 
@@ -30,11 +34,13 @@ If the order list is empty, create a test order with dummy data in a staging sto
 ## Connect and check a printer
 
 1. Choose a computer that can already print to the device. Install and [connect CloudPrint Agent](https://cloudprint.me/docs/getting-started/) there.
-2. In **WooCommerce → CloudPrint**, select the account region. Click **Connect CloudPrint** and approve access to list printers, upload documents and submit print jobs.
+2. In **WooCommerce → CloudPrint**, click **Connect CloudPrint** and approve access to list printers, upload documents and submit print jobs.
 3. Match the printer name and computer. Click **Save printer** and verify the name next to **Test printer**. Changing the selection alone leaves the saved printer in use.
 4. **Click Test print only if you want to send a real test page.** It contains no order data. Check the job ID and collect the A4 page before printing a customer order.
 
 If the printer is missing, check that the computer is online and connected to the same account. Click **Refresh**. Under **Manage account**, you can disconnect the store or switch accounts. Signing in to the same account keeps the saved printer. Choose a new default after switching accounts.
+
+If the store has no saved addresses for a connection, click **Disconnect store**, then **Connect CloudPrint**. In this case the plugin clears the local credentials without contacting the service to revoke access. Pending jobs stay in the store and cannot be sent through the new connection.
 
 ## Print an order
 
