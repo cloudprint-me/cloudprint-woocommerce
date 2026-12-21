@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Carro\CloudPrintWoo;
+namespace CloudPrint\WooCommerce;
 
 use Automattic\WooCommerce\Utilities\OrderUtil;
 use PHPUnit\Framework\TestCase;

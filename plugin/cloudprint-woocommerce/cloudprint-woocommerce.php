@@ -16,7 +16,7 @@
  */
 declare(strict_types=1);
 
-namespace Carro\CloudPrintWoo;
+namespace CloudPrint\WooCommerce;
 
 defined('ABSPATH') || exit;
 

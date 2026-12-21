@@ -11,7 +11,7 @@ if ($header['version'] === '' || $header['version'] !== ($installed['root']['pre
     WP_CLI::error('The installed Composer package version must match the WordPress plugin header.');
 }
 
-\Carro\CloudPrintWoo\load_orders();
+\CloudPrint\WooCommerce\load_orders();
 if (\Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
     WP_CLI::error('This smoke test requires classic order storage.');
 }
@@ -24,7 +24,7 @@ $order = wc_get_order((int) get_option('cpwoo_demo_order_id'));
 $account = [
     'id' => str_repeat('a', 48),
     'secret' => str_repeat('b', 64),
-    'route' => \Carro\CloudPrintWoo\connection_route(),
+    'route' => \CloudPrint\WooCommerce\connection_route(),
     'account' => 'package-test',
     'name' => 'Test shop',
     'demo' => true,
@@ -33,13 +33,13 @@ $account = [
 $layout = ['source' => 'cloudprint', 'fields' => ['sku'], 'custom' => []];
 $installing = $args[0] === 'install';
 if ($installing) {
-    \Carro\CloudPrintWoo\save_settings(\Carro\CloudPrintWoo\settings(), $account);
+    \CloudPrint\WooCommerce\save_settings(\CloudPrint\WooCommerce\settings(), $account);
     add_option('cpwoo_slip_layout', $layout, '', false);
     add_option('cpwoo_print_language', 'ru', '', false);
 }
-if (\Carro\CloudPrintWoo\settings() !== $account
-    || \Carro\CloudPrintWoo\slip_layout() !== $layout
-    || \Carro\CloudPrintWoo\print_language() !== 'ru') {
+if (\CloudPrint\WooCommerce\settings() !== $account
+    || \CloudPrint\WooCommerce\slip_layout() !== $layout
+    || \CloudPrint\WooCommerce\print_language() !== 'ru') {
     WP_CLI::error('Plugin did not load the saved settings.');
 }
 
@@ -60,13 +60,13 @@ add_filter('pre_http_request', static function ($previous, $request, $url) use (
     }
     $sent = $request['headers']['Idempotency-Key'];
     $body = json_decode($request['body'], true, flags: JSON_THROW_ON_ERROR);
-    \Carro\CloudPrintWoo\assert_portrait_a4(\Carro\CloudPrintWoo\document_bytes($body['document_base64']));
+    \CloudPrint\WooCommerce\assert_portrait_a4(\CloudPrint\WooCommerce\document_bytes($body['document_base64']));
     $receipt = ['print_job_id' => $job, 'printer_id' => $printer];
     return ['response' => ['code' => 201], 'body' => wp_json_encode($receipt)];
 }, 10, 3);
 
-\Carro\CloudPrintWoo\print_order($order, $account, '', null);
-$receipt = \Carro\CloudPrintWoo\read_operation($order->get_id());
+\CloudPrint\WooCommerce\print_order($order, $account, '', null);
+$receipt = \CloudPrint\WooCommerce\read_operation($order->get_id());
 if (($receipt['job'] ?? '') !== $job || ($installing && $receipt['key'] !== $sent)) {
     WP_CLI::error('Stored receipt missing.');
 }

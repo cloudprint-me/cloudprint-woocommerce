@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Carro\CloudPrintWoo;
+namespace CloudPrint\WooCommerce;
 
 defined('ABSPATH') || exit;
 require_once __DIR__.'/languages/language-preference.php';

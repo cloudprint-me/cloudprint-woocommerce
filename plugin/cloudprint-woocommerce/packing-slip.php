@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Carro\CloudPrintWoo;
+namespace CloudPrint\WooCommerce;
 
 use Mpdf\Mpdf;
 use Mpdf\Output\Destination;

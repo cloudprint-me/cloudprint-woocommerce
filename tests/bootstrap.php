@@ -16,5 +16,5 @@ wp_set_current_user(get_user_by('login', 'shopadmin')->ID);
 add_filter('pre_http_request', static fn() => new WP_Error('fixture', 'Network disabled'), 1);
 
 define('CPWOO_BOOT_FILES', get_included_files());
-\Carro\CloudPrintWoo\load_orders();
-\Carro\CloudPrintWoo\load_settings();
+\CloudPrint\WooCommerce\load_orders();
+\CloudPrint\WooCommerce\load_settings();
