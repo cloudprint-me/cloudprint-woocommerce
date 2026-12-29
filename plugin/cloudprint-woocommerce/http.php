@@ -45,17 +45,24 @@ function api_request(string $url, array $args, int $expectedStatus = 200): array
     return $data;
 }
 
-function cloudprint_origin(string $setting, string $default): string
+function cloudprint_origin(string $liveSetting, string $demoSetting, string $default): string
 {
+    $demo = getenv('CPWOO_MODE') === 'demo';
+    if (!$demo && (defined($demoSetting) || getenv($demoSetting) !== false)) {
+        throw new PrintError('checkSettings');
+    }
+    $setting = $demo ? $demoSetting : $liveSetting;
     $url = defined($setting) ? constant($setting) : getenv($setting);
-    if ($url === false && !defined($setting)) {
+    if (!$demo && $url === false && !defined($setting)) {
         return $default;
     }
     if (!is_string($url) || !filter_var($url, FILTER_VALIDATE_URL)
-        || !preg_match('~^https://(?:[a-z0-9.-]+|\[[0-9a-f:.]+\])(?::[1-9][0-9]{0,4})?/?$~iD', $url)) {
+        || !preg_match('~^https?://(?:[a-z0-9.-]+|\[[0-9a-f:.]+\])(?::[1-9][0-9]{0,4})?/?$~iD', $url)
+        || (!$demo && !str_starts_with(strtolower($url), 'https://'))) {
         throw new PrintError('checkSettings');
     }
-    return preg_replace('~:443$~', '', strtolower(rtrim($url, '/')));
+    $origin = strtolower(rtrim($url, '/'));
+    return preg_replace(str_starts_with($origin, 'https://') ? '~:443$~' : '~:80$~', '', $origin);
 }
 
 function direct_connection(): bool
@@ -64,16 +71,8 @@ function direct_connection(): bool
         && !defined('CPWOO_CONNECTOR_API') && getenv('CPWOO_CONNECTOR_API') === false;
 }
 
-function connector_url(bool $browser = false): string
+function configured_connector_url(bool $browser = false): string
 {
-    if (direct_connection()) {
-        if (getenv('CPWOO_MODE') === 'demo') {
-            return $browser ? 'http://localhost:28481/account-api/v1/stores' : 'http://demo-cloudprint:8080/developer-api/v1/stores';
-        }
-        return $browser
-            ? cloudprint_origin('CPWOO_ACCOUNT_URL', 'https://my.cloudprint.me') . '/account-api/v1/stores'
-            : cloudprint_origin('CPWOO_API_URL', 'https://public-api.cloudprint.me') . '/developer-api/v1/stores';
-    }
     $public = defined('CPWOO_CONNECTOR_PUBLIC') ? CPWOO_CONNECTOR_PUBLIC : getenv('CPWOO_CONNECTOR_PUBLIC');
     $internal = defined('CPWOO_CONNECTOR_API') ? CPWOO_CONNECTOR_API : getenv('CPWOO_CONNECTOR_API');
     $url = $browser ? $public : ($internal ?: $public);
@@ -90,13 +89,14 @@ function connector_url(bool $browser = false): string
 // Only server configuration can supply destinations. Stored links may only confirm them.
 function connection_route(?array $link = null): array
 {
-    $demo = getenv('CPWOO_MODE') === 'demo';
-    $direct = $demo && direct_connection();
+    $api = cloudprint_origin('CPWOO_API_URL', 'CPWOO_DEMO_API_URL', 'https://public-api.cloudprint.me');
+    $account = cloudprint_origin('CPWOO_ACCOUNT_URL', 'CPWOO_DEMO_ACCOUNT_URL', 'https://my.cloudprint.me');
+    $direct = direct_connection();
     $route = [
-        'api' => $demo ? ($direct ? 'http://demo-cloudprint:8080' : 'http://demo-cloudprint:8190') : cloudprint_origin('CPWOO_API_URL', 'https://public-api.cloudprint.me'),
-        'account' => $demo ? ($direct ? 'http://localhost:28481' : 'http://127.0.0.1:8190') : cloudprint_origin('CPWOO_ACCOUNT_URL', 'https://my.cloudprint.me'),
-        'connector' => connector_url(),
-        'public' => connector_url(true),
+        'api' => $api,
+        'account' => $account,
+        'connector' => $direct ? $api . '/developer-api/v1/stores' : configured_connector_url(),
+        'public' => $direct ? $account . '/account-api/v1/stores' : configured_connector_url(true),
     ];
     if ($link !== null && ($link['route'] ?? null) !== $route) {
         throw new PrintError('checkSettings');

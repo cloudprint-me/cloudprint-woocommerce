@@ -36,7 +36,7 @@ function handle_connect(): void
 {
     authorize_settings('cpwoo_connect');
     try {
-        $url = connector_url(true) . '/authorize';
+        $url = connection_route()['public'] . '/authorize';
         $id = begin_connection();
     } catch (PrintError $error) {
         report_error($error);

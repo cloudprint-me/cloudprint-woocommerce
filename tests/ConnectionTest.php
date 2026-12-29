@@ -48,6 +48,84 @@ final class ConnectionTest extends TestCase
         ]];
     }
 
+    public function testDirectStoreUsesConfiguredHttpsOrigins(): void
+    {
+        $service = getenv('CPWOO_CONNECTOR_PUBLIC');
+        putenv('CPWOO_CONNECTOR_PUBLIC');
+        try {
+            $route = connection_route();
+            $this->assertSame('https://public-api.cloudprint.me/developer-api/v1/stores', $route['connector']);
+            $this->assertSame('https://my.cloudprint.me/account-api/v1/stores', $route['public']);
+
+            putenv('CPWOO_API_URL=https://api.example.test:8443/');
+            putenv('CPWOO_ACCOUNT_URL=https://account.example.test');
+            $route = connection_route();
+            $this->assertSame('https://api.example.test:8443/developer-api/v1/stores', $route['connector']);
+            $this->assertSame('https://account.example.test/account-api/v1/stores', $route['public']);
+            $id = str_repeat('4', 48);
+            $this->responses = [[200, ['id' => $id]], $this->connected('shop'), [200, ['ok' => true]]];
+            $this->assertSame($id, begin_connection());
+            $this->assertSame('connected', finish_connection());
+            close_link(settings());
+            $this->assertSame([
+                $route['connector'] . '/flows',
+                $route['connector'] . "/flows/$id/claim",
+                $route['connector'] . "/flows/$id/disconnect",
+            ], array_column($this->calls, 0));
+        } finally {
+            putenv("CPWOO_CONNECTOR_PUBLIC=$service");
+            putenv('CPWOO_API_URL');
+            putenv('CPWOO_ACCOUNT_URL');
+        }
+    }
+
+    public static function invalidDemoConfigurations(): array
+    {
+        return [
+            'no mode with API' => ['http://api.example.test', null, null],
+            'empty mode with account' => [null, 'https://account.example.test', ''],
+            'mistyped mode' => ['http://api.example.test', 'http://account.example.test', 'demoo'],
+            'live mode with demo origins' => ['https://api.example.test', 'https://account.example.test', 'live'],
+            'missing both' => [null, null],
+            'missing account' => ['http://api.example.test', null],
+            'missing API' => [null, 'https://account.example.test'],
+            'empty API' => ['', 'https://account.example.test'],
+            'credentials' => ['https://user@api.example.test', 'https://account.example.test'],
+            'unexpected path' => ['https://api.example.test', 'https://account.example.test/path'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('invalidDemoConfigurations')]
+    public function testDemoRequiresModeAndBothOriginsBeforeAnyRequest(?string $api, ?string $account, ?string $mode = 'demo'): void
+    {
+        $service = getenv('CPWOO_CONNECTOR_PUBLIC');
+        putenv($mode === null ? 'CPWOO_MODE' : "CPWOO_MODE=$mode");
+        putenv('CPWOO_API_URL=https://other-api.example.test');
+        putenv('CPWOO_ACCOUNT_URL=https://other-account.example.test');
+        putenv($api === null ? 'CPWOO_DEMO_API_URL' : "CPWOO_DEMO_API_URL=$api");
+        putenv($account === null ? 'CPWOO_DEMO_ACCOUNT_URL' : "CPWOO_DEMO_ACCOUNT_URL=$account");
+        try {
+            foreach ([true, false] as $direct) {
+                putenv($direct ? 'CPWOO_CONNECTOR_PUBLIC' : "CPWOO_CONNECTOR_PUBLIC=$service");
+                try {
+                    begin_connection();
+                    self::fail('An incomplete demo connection was accepted');
+                } catch (PrintError $error) {
+                    $this->assertSame('checkSettings', $error->getMessage());
+                }
+            }
+            $this->assertSame([], $this->calls);
+            $this->assertFalse(get_transient(pending_key()));
+        } finally {
+            putenv("CPWOO_CONNECTOR_PUBLIC=$service");
+            putenv('CPWOO_MODE');
+            putenv('CPWOO_API_URL');
+            putenv('CPWOO_ACCOUNT_URL');
+            putenv('CPWOO_DEMO_API_URL');
+            putenv('CPWOO_DEMO_ACCOUNT_URL');
+        }
+    }
+
     public function testConfiguredOriginsCannotBeTakenFromTheReply(): void
     {
         $api = 'https://api.example.test:8443';
@@ -116,7 +194,7 @@ final class ConnectionTest extends TestCase
             $this->assertSame('checkSettings', $error->getMessage());
         }
         $this->assertFalse(get_transient('cpwoo_token_' . $id));
-        $this->assertSame(["https://connector.example.test/flows/$id/token"], array_column($this->calls, 0));
+        $this->assertSame(["https://service.example.test/flows/$id/token"], array_column($this->calls, 0));
     }
 
     public function testMissingRouteCannotUseACachedToken(): void
@@ -226,7 +304,7 @@ final class ConnectionTest extends TestCase
         $result = test_print($settings, $key, 'ru');
         $this->assertSame(['job' => $job, 'link' => $id, 'name' => 'B'], $result);
         $this->assertSame('Bearer expired', $this->calls[0][1]['headers']['Authorization']);
-        $this->assertSame('https://connector.example.test/flows/' . $id . '/token', $this->calls[1][0]);
+        $this->assertSame('https://service.example.test/flows/' . $id . '/token', $this->calls[1][0]);
         $this->assertSame('Bearer secret', $this->calls[1][1]['headers']['Authorization']);
         $this->assertStringEndsWith('&cursor=a%2Bb', $this->calls[3][0]);
         [$path, $request] = $this->calls[4];

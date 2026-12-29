@@ -34,7 +34,6 @@ define('WP_ENVIRONMENT_TYPE', 'local');
 define('DISALLOW_FILE_EDIT', true);
 define('DISABLE_WP_CRON', true);
 define('WP_HTTP_BLOCK_EXTERNAL', true);
-define('WP_ACCESSIBLE_HOSTS', 'connector,demo-cloudprint');
 PHP
     } | "${wp[@]}" config create --dbname=wordpress --dbuser=local --skip-check --skip-salts --extra-php
 fi

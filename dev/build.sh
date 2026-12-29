@@ -25,7 +25,7 @@ store="$tmp/wordpress"
 database="$tmp/store.sqlite"
 source dev/prepare-store.sh
 wp+=(--context=cli)
-"${wp[@]}" core install --url=http://localhost --title=QA --admin_user=shopadmin --admin_email=admin@example.test --skip-email >/dev/null
+"${wp[@]}" core install --url=https://shop.example.test --title=QA --admin_user=shopadmin --admin_email=admin@example.test --skip-email >/dev/null
 "${wp[@]}" plugin activate woocommerce
 "${wp[@]}" plugin install "$tmp/$slug.zip" --activate
 "${wp[@]}" plugin is-active "$slug"

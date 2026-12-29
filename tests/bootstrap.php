@@ -7,8 +7,8 @@ if (!$root || !is_file($root . '/store.sqlite')) {
 }
 
 define('WP_ADMIN', true);
-define('CPWOO_CONNECTOR_PUBLIC', 'https://connector.example.test');
-$_SERVER['HTTP_HOST'] = 'localhost';
+putenv('CPWOO_CONNECTOR_PUBLIC=https://service.example.test');
+$_SERVER['HTTP_HOST'] = 'shop.example.test';
 $_SERVER['REQUEST_METHOD'] = 'GET';
 require $root . '/wordpress/wp-load.php';
 wp_set_current_user(get_user_by('login', 'shopadmin')->ID);

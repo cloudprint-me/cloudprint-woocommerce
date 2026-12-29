@@ -17,12 +17,16 @@ if (\Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_en
 }
 
 putenv('CPWOO_MODE=demo');
+putenv('CPWOO_DEMO_API_URL=http://api.example.test');
+putenv('CPWOO_DEMO_ACCOUNT_URL=http://account.example.test');
 if ($args[0] === 'install') {
     \CloudPrint\WooCommerce\load_settings();
     $admin = static fn () => 'https://admin.example.test:8443/wordpress/wp-admin/';
     $start = static function ($previous, $request, $url) {
         $body = json_decode($request['body'], true);
-        if ($url !== 'http://demo-cloudprint:8080/developer-api/v1/stores/flows'
+        if ($url !== 'http://api.example.test/developer-api/v1/stores/flows'
+            || ($body['route'] ?? '') !== hash('sha256', "http://api.example.test\nhttp://account.example.test")
+            || ($body['platform'] ?? '') !== 'woocommerce' || ($body['store'] ?? '') !== (string) get_current_blog_id()
             || ($body['origin'] ?? '') !== 'https://admin.example.test:8443' || isset($body['return'])) {
             WP_CLI::error('Unexpected direct connection request.');
         }
@@ -30,13 +34,16 @@ if ($args[0] === 'install') {
     };
     add_filter('admin_url', $admin);
     add_filter('pre_http_request', $start, 10, 3);
+    if (\CloudPrint\WooCommerce\connection_route()['public'] !== 'http://account.example.test/account-api/v1/stores') {
+        WP_CLI::error('Unexpected direct sign-in address.');
+    }
     \CloudPrint\WooCommerce\begin_connection();
     delete_transient(\CloudPrint\WooCommerce\pending_key());
     remove_filter('pre_http_request', $start);
     remove_filter('admin_url', $admin);
 }
-putenv('CPWOO_CONNECTOR_PUBLIC=http://127.0.0.1:8189');
-putenv('CPWOO_CONNECTOR_API=http://connector:8189');
+define('CPWOO_CONNECTOR_PUBLIC', 'https://login.example.test');
+putenv('CPWOO_CONNECTOR_API=https://service.example.test');
 putenv('CPWOO_API_URL=https://unused.example.test');
 $order = wc_get_order((int) get_option('cpwoo_demo_order_id'));
 $account = [
@@ -69,11 +76,11 @@ add_filter('pre_http_request', static function ($previous, $request, $url) use (
         WP_CLI::error('Unexpected request after the order was accepted.');
     }
     $printer = $account['printer'];
-    if ($url === 'http://demo-cloudprint:8190/api/v1/printers?limit=100') {
+    if ($url === 'http://api.example.test/api/v1/printers?limit=100') {
         $list = ['printers' => [['printer_id' => $printer, 'name' => 'Warehouse']], 'next_cursor' => null];
         return ['response' => ['code' => 200], 'body' => wp_json_encode($list)];
     }
-    if ($url !== 'http://demo-cloudprint:8190/api/v1/print-jobs/from-base64' || $request['method'] !== 'POST') {
+    if ($url !== 'http://api.example.test/api/v1/print-jobs/from-base64' || $request['method'] !== 'POST') {
         WP_CLI::error('Unexpected package test request.');
     }
     $sent = $request['headers']['Idempotency-Key'];

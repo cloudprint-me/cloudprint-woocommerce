@@ -158,7 +158,7 @@ final class AdminTest extends TestCase
                 ]],
                 'next_cursor' => null,
             ];
-        } elseif ($url === 'https://connector.example.test/flows') {
+        } elseif ($url === 'https://service.example.test/flows') {
             $data = ['id' => str_repeat('e', 48)];
         } elseif (str_ends_with($url, '/claim')) {
             $data = [
@@ -232,7 +232,7 @@ final class AdminTest extends TestCase
         $this->assertStringNotContainsString('shop-token', $html);
         $this->assertSame($key, $this->submitted[0]['headers']['Idempotency-Key']);
         $this->submit('disconnect', $id);
-        $this->assertSame("https://connector.example.test/flows/$id/disconnect", end($this->requests));
+        $this->assertSame("https://service.example.test/flows/$id/disconnect", end($this->requests));
         $this->assertFalse(get_option('cpwoo_account'));
         $this->assertFalse(get_transient('cpwoo_token_' . $id));
     }
@@ -353,7 +353,7 @@ final class AdminTest extends TestCase
         $pending = get_transient(pending_key());
         $this->assertSame('https://public-api.cloudprint.me', $pending['route']['api']);
         $this->assertSame('https://my.cloudprint.me', $pending['route']['account']);
-        $this->assertStringContainsString('https://connector.example.test/authorize', $html);
+        $this->assertStringContainsString('https://service.example.test/authorize', $html);
         $this->assertStringContainsString($pending['id'], $html);
         $this->assertStringNotContainsString($pending['secret'], $html);
     }

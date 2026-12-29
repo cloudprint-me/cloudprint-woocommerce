@@ -9,7 +9,7 @@ store="$CPWOO_TEST_ROOT/wordpress"
 database="$CPWOO_TEST_ROOT/store.sqlite"
 source dev/prepare-store.sh
 fetch phpunit.phar https://phar.phpunit.de/phpunit-10.5.67.phar 0635a0a340df88ea3a2c4e726a0df14160fbb542550a36cbda70921dbd756f95
-"${wp[@]}" core install --url=http://localhost --title=QA --admin_user=shopadmin --admin_email=admin@example.test --skip-email >/dev/null
+"${wp[@]}" core install --url=https://shop.example.test --title=QA --admin_user=shopadmin --admin_email=admin@example.test --skip-email >/dev/null
 ln -s "$PWD/plugin/cloudprint-woocommerce" "$plugins/cloudprint-woocommerce"
 export CPWOO_TEST_STORAGE=hpos
 if [[ ${1:-} == --classic ]]; then
