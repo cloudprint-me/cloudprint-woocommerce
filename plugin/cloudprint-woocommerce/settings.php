@@ -14,8 +14,29 @@ function form_start(string $action, string $context = ''): void { ?>
 function account_controls(array $config): void {
     form_start('cpwoo_connect'); ?>
     <div class="cpwoo-actions"><button class="cpwoo-btn <?= $config['id'] ? '' : 'cpwoo-primary' ?>"><?= ui_label($config['id'] ? 'switchAccount' : 'connect') ?></button></div></form>
+    <?php if (direct_connection()) : ?>
+        <script>
+        document.querySelector('#cpwoo_connect')?.addEventListener('submit', event => {
+          const form = event.currentTarget;
+          const name = 'cloudprint_' + crypto.getRandomValues(new Uint32Array(2)).join('_');
+          const tab = window.open('', name);
+          if (!tab) {
+            form.target = '_blank';
+            return;
+          }
+          tab.opener = null;
+          form.target = name;
+          const timer = setInterval(() => {
+            if (!tab.closed) return;
+            clearInterval(timer);
+            location.replace(<?= wp_json_encode(setting_url()) ?>);
+          }, 500);
+          setTimeout(() => clearInterval(timer), 600000);
+        });
+        </script>
+    <?php endif; ?>
     <?php if ($config['id']) : form_start('cpwoo_disconnect', $config['id']); ?>
-        <button class="cpwoo-text-btn cpwoo-danger"><?= ui_label('disconnect') ?></button></form>
+        <button class="cpwoo-btn cpwoo-danger"><?= ui_label('disconnect') ?></button></form>
     <?php endif;
 }
 
@@ -87,7 +108,7 @@ function settings_screen(): void {
             </div>
             <?php if (function_exists('wc_get_orders')) slip_editor(); ?>
             <?php print_language_settings(); ?>
-            <?php if ($config['id']) : ?><details class="cpwoo-manage"><summary><?= ui_label('manage') ?></summary><div><?php account_controls($config); ?></div></details><?php endif; ?>
+            <?php if ($config['id']) : ?><details class="cpwoo-manage"><summary><?= ui_label('manage') ?></summary><div class="cpwoo-actions"><?php account_controls($config); ?></div></details><?php endif; ?>
         </div>
         <?php if (getenv('CPWOO_MODE') === 'demo') : ?><p class="cpwoo-footnote"><?= ui_label('demoHint') ?></p><?php endif; ?>
     </div>

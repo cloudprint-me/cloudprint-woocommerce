@@ -17,6 +17,24 @@ if (\Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_en
 }
 
 putenv('CPWOO_MODE=demo');
+if ($args[0] === 'install') {
+    \CloudPrint\WooCommerce\load_settings();
+    $admin = static fn () => 'https://admin.example.test:8443/wordpress/wp-admin/';
+    $start = static function ($previous, $request, $url) {
+        $body = json_decode($request['body'], true);
+        if ($url !== 'http://demo-cloudprint:8080/developer-api/v1/stores/flows'
+            || ($body['origin'] ?? '') !== 'https://admin.example.test:8443' || isset($body['return'])) {
+            WP_CLI::error('Unexpected direct connection request.');
+        }
+        return ['response' => ['code' => 200], 'body' => wp_json_encode(['id' => str_repeat('d', 48)])];
+    };
+    add_filter('admin_url', $admin);
+    add_filter('pre_http_request', $start, 10, 3);
+    \CloudPrint\WooCommerce\begin_connection();
+    delete_transient(\CloudPrint\WooCommerce\pending_key());
+    remove_filter('pre_http_request', $start);
+    remove_filter('admin_url', $admin);
+}
 putenv('CPWOO_CONNECTOR_PUBLIC=http://127.0.0.1:8189');
 putenv('CPWOO_CONNECTOR_API=http://connector:8189');
 putenv('CPWOO_API_URL=https://unused.example.test');

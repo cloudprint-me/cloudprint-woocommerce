@@ -15,7 +15,13 @@ function begin_connection(): string
     $previous = settings();
     $route = connection_route($previous['id'] ? $previous : null);
     $pending = ['secret' => bin2hex(random_bytes(32)), 'route' => $route, 'previous' => $previous['id']];
-    $flow = connector_call('/flows', $pending, ['return' => setting_url(), 'route' => provider_route($route)]);
+    $flow = connector_call('/flows', $pending, [
+        'platform' => 'woocommerce',
+        'store' => (string) get_current_blog_id(),
+        ...(direct_connection() ? ['origin' => preg_replace('~^(https?://[^/]+).*~', '$1', admin_url())]
+            : ['return' => setting_url()]),
+        'route' => provider_route($route),
+    ]);
     if (!is_string($flow['id'] ?? null) || !preg_match('/^[a-f0-9]{48}$/D', $flow['id'])) {
         throw new PrintError('reconnect');
     }

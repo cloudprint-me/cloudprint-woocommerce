@@ -65,7 +65,7 @@ final class ConnectionTest extends TestCase
         ];
         try {
             $this->assertSame($id, begin_connection());
-            $this->assertSame(['return' => setting_url(), 'route' => $route], json_decode($this->calls[0][1]['body'], true));
+            $this->assertSame(['platform' => 'woocommerce', 'store' => (string) get_current_blog_id(), 'return' => setting_url(), 'route' => $route], json_decode($this->calls[0][1]['body'], true));
             $this->assertSame('connected', finish_connection());
             $this->assertSame([], account_printers(settings()));
             $this->assertSame("$api/api/v1/printers?limit=100", $this->calls[3][0]);

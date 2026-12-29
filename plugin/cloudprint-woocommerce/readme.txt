@@ -17,7 +17,7 @@ Choose a default printer, change it for a single order and preview each packing 
 2. [Build the installer](https://github.com/cloudprint-me/cloudprint-woocommerce#install) if you have the source code. Upload cloudprint-woocommerce.zip under Plugins > Add Plugin > Upload Plugin and activate CloudPrint.
 3. In WooCommerce > CloudPrint > Packing slip template, select a test order and click Preview PDF. No print job is sent.
 4. [Connect CloudPrint Agent](https://cloudprint.me/docs/getting-started/) on the computer that can print to your printer.
-5. [Set CPWOO_CONNECTOR_PUBLIC](https://github.com/cloudprint-me/cloudprint-woocommerce/blob/main/docs/store-guide.md#configure-wordpress) to the HTTPS address supplied by your integration operator.
+5. Direct sign-in is not yet available on CloudPrint. To print, [set CPWOO_CONNECTOR_PUBLIC](https://github.com/cloudprint-me/cloudprint-woocommerce/blob/main/docs/store-guide.md#configure-wordpress) to the HTTPS address supplied by your integration operator.
 6. In WooCommerce > CloudPrint, click Connect CloudPrint and approve access. Select the printer by name and computer, then click Save printer.
 
 == Printing ==

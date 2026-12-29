@@ -70,7 +70,7 @@
 .cpwoo-device:has(:focus-visible) { outline: 2px solid #347eb6; outline-offset: 1px; }
 .cpwoo-device input[type='radio'] { appearance: auto; height: 17px; width: 17px; min-width: 0; margin: 0; accent-color: var(--blue); box-shadow: none; }
 .cpwoo-device input[type='radio']::before { content: none; }
-.cpwoo-device-name { min-width: 0; }
+.cpwoo-device-name { min-width: 0; overflow-wrap: anywhere; }
 .cpwoo-device-name strong, .cpwoo-device-name small { display: block; }
 .cpwoo-device-name strong { font-size: 15px; font-weight: 665; line-height: 1.25; }
 .cpwoo-device-name small, .cpwoo-ui .cpwoo-caption, .cpwoo-ui .cpwoo-footnote { color: var(--muted); font-size: 12px; }
@@ -81,7 +81,7 @@
 .cpwoo-ui .cpwoo-caption { margin-top: 7px; }
 /* A trial always targets the saved printer. Save a changed selection first. */
 #cpwoo_save:has(:checked:not([checked])) ~ .cpwoo-printer-actions [form="cpwoo_test"],
-#cpwoo_save:has(:checked:not([checked])) ~ .cpwoo-caption { display: none; }
+#cpwoo_save:has(:checked:not([checked])) ~ .cpwoo-caption { visibility: hidden; }
 .cpwoo-ui .cpwoo-help { margin-top: 18px; color: var(--muted); font-size: 13px; }
 .cpwoo-ui .cpwoo-intro { margin: 9px 0 20px; color: var(--muted); }
 .cpwoo-empty { display: flex; gap: 10px; align-items: center; padding: 16px; border: 1px dashed var(--line); border-radius: 9px; color: var(--muted); }
@@ -93,7 +93,7 @@
 .cpwoo-ui .cpwoo-manage summary:focus-visible { outline-offset: -4px; }
 .cpwoo-manage > div { padding: 2px clamp(22px,4vw,36px) 14px; }
 .cpwoo-text-btn { padding: 8px 0; margin-top: 8px; min-height: 40px; background: transparent; border: 0; color: var(--blue); font: 550 13px/1.4 'CPWoo Onest', system-ui, sans-serif; cursor: pointer; }
-.cpwoo-danger { color: #923d3c; }
+.cpwoo-ui .cpwoo-danger { color: #923d3c; }
 .cpwoo-text-btn:hover { text-decoration: underline; }
 .cpwoo-ui .cpwoo-footnote { margin: 12px 2px 0; }
 .cpwoo-order { display: grid; gap: 9px; margin: 0; padding-block: 4px; }
@@ -122,7 +122,7 @@
   .cpwoo-device { grid-template-columns: auto minmax(0,1fr); gap: 3px 9px; padding: 10px 12px; }
   .cpwoo-device input { grid-row: span 2; }
   .cpwoo-state { grid-column: 2; }
-  .cpwoo-printer-actions > .cpwoo-btn { flex: 1 1 auto; }
+  .cpwoo-printer-actions > .cpwoo-btn, .cpwoo-manage form, .cpwoo-manage .cpwoo-btn { width: 100%; }
 }
 .cpwoo-tools { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
 .cpwoo-select { display: inline-flex; max-width: 100%; }

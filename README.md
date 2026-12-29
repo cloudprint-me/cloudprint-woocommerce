@@ -3,9 +3,11 @@
 # CloudPrint for WooCommerce
 
 [![CI](https://github.com/cloudprint-me/cloudprint-woocommerce/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/cloudprint-me/cloudprint-woocommerce/actions/workflows/ci.yml?query=branch%3Amain) [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/) [![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](https://github.com/cloudprint-me/cloudprint-woocommerce/blob/main/LICENSE)
-[![Coverage 87.87%](https://img.shields.io/badge/coverage-87.87%25-blue)](https://github.com/cloudprint-me/cloudprint-woocommerce/actions/workflows/ci.yml?query=branch%3Amain)
+[![Coverage 86.26%](https://img.shields.io/badge/coverage-86.26%25-blue)](https://github.com/cloudprint-me/cloudprint-woocommerce/actions/workflows/ci.yml?query=branch%3Amain)
 
 Preview an A4 packing slip on a WooCommerce order and send it to a warehouse printer. Use the store’s default printer or choose one for a single job. Works with classic order storage and HPOS.
+
+Direct connections to CloudPrint aren’t available yet. You can preview PDFs, but you’ll need a connector to print.
 
 [Store guide](https://github.com/cloudprint-me/cloudprint-woocommerce/blob/main/docs/store-guide.md) · [Documentation](https://cloudprint.me/docs/) · [Account](https://my.cloudprint.me/) · [Troubleshooting](https://cloudprint.me/docs/troubleshooting/)
 
@@ -13,7 +15,7 @@ Preview an A4 packing slip on a WooCommerce order and send it to a warehouse pri
 
 ## Install
 
-You need WordPress over HTTPS, active WooCommerce and PHP 8.1+ with GD, mbstring and zlib. For printing, get the HTTPS connection service URL from your integration operator or [CloudPrint support](mailto:support@cloudprint.me).
+You need WordPress over HTTPS, active WooCommerce and PHP 8.1+ with GD, mbstring and zlib.
 
 Build the installer with Git, Docker and Docker Compose. If you already have the source, run the last two commands from its root.
 

@@ -58,8 +58,22 @@ function cloudprint_origin(string $setting, string $default): string
     return preg_replace('~:443$~', '', strtolower(rtrim($url, '/')));
 }
 
+function direct_connection(): bool
+{
+    return !defined('CPWOO_CONNECTOR_PUBLIC') && getenv('CPWOO_CONNECTOR_PUBLIC') === false
+        && !defined('CPWOO_CONNECTOR_API') && getenv('CPWOO_CONNECTOR_API') === false;
+}
+
 function connector_url(bool $browser = false): string
 {
+    if (direct_connection()) {
+        if (getenv('CPWOO_MODE') === 'demo') {
+            return $browser ? 'http://localhost:28481/account-api/v1/stores' : 'http://demo-cloudprint:8080/developer-api/v1/stores';
+        }
+        return $browser
+            ? cloudprint_origin('CPWOO_ACCOUNT_URL', 'https://my.cloudprint.me') . '/account-api/v1/stores'
+            : cloudprint_origin('CPWOO_API_URL', 'https://public-api.cloudprint.me') . '/developer-api/v1/stores';
+    }
     $public = defined('CPWOO_CONNECTOR_PUBLIC') ? CPWOO_CONNECTOR_PUBLIC : getenv('CPWOO_CONNECTOR_PUBLIC');
     $internal = defined('CPWOO_CONNECTOR_API') ? CPWOO_CONNECTOR_API : getenv('CPWOO_CONNECTOR_API');
     $url = $browser ? $public : ($internal ?: $public);
@@ -77,9 +91,10 @@ function connector_url(bool $browser = false): string
 function connection_route(?array $link = null): array
 {
     $demo = getenv('CPWOO_MODE') === 'demo';
+    $direct = $demo && direct_connection();
     $route = [
-        'api' => $demo ? 'http://demo-cloudprint:8190' : cloudprint_origin('CPWOO_API_URL', 'https://public-api.cloudprint.me'),
-        'account' => $demo ? 'http://127.0.0.1:8190' : cloudprint_origin('CPWOO_ACCOUNT_URL', 'https://my.cloudprint.me'),
+        'api' => $demo ? ($direct ? 'http://demo-cloudprint:8080' : 'http://demo-cloudprint:8190') : cloudprint_origin('CPWOO_API_URL', 'https://public-api.cloudprint.me'),
+        'account' => $demo ? ($direct ? 'http://localhost:28481' : 'http://127.0.0.1:8190') : cloudprint_origin('CPWOO_ACCOUNT_URL', 'https://my.cloudprint.me'),
         'connector' => connector_url(),
         'public' => connector_url(true),
     ];
