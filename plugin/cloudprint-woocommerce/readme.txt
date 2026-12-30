@@ -1,11 +1,11 @@
 === CloudPrint ===
-Tags: printing, packing slips, woocommerce
+Tags: woocommerce, packing slips, printing, pdf, hpos
 Tested up to: 7.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Preview and print A4 packing slips from WooCommerce orders with a connected CloudPrint printer.
+Print A4 packing slips from WooCommerce orders with CloudPrint. Preview the PDF and choose a warehouse printer for each order.
 
 == Description ==
 
